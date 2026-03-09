@@ -1,9 +1,10 @@
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 
 export default function Dashboard({ user }) {
   const navigate = useNavigate();
+  const location = useLocation();
   
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ export default function Dashboard({ user }) {
   const [showHighlightedProducts, setShowHighlightedProducts] = useState(false);
   const [highlightedProductIds, setHighlightedProductIds] = useState([]);
   const [newProductId, setNewProductId] = useState('');
-  
+  const productsScrollRef = useRef(null);
 
   // Fetch products function
   const fetchProducts = async () => {
@@ -37,6 +38,29 @@ export default function Dashboard({ user }) {
       fetchProducts();
     }
   }, [user?._id]);
+
+  // Ensure we can land directly on the "View Products" tab when requested
+  useEffect(() => {
+    if (location.state?.activeTab === 'products') {
+      setActiveTab('products');
+    }
+  }, [location.state]);
+
+  // Restore products list scroll position after returning from edit screen (once list has rendered)
+  useEffect(() => {
+    if (activeTab !== 'products' || loading) return;
+    const saved = sessionStorage.getItem('seller_dashboard_products_scroll');
+    if (saved === null) return;
+    const value = parseInt(saved, 10);
+    sessionStorage.removeItem('seller_dashboard_products_scroll');
+    if (Number.isNaN(value)) return;
+    const el = productsScrollRef.current;
+    if (!el) return;
+    const apply = () => {
+      el.scrollTop = value;
+    };
+    requestAnimationFrame(apply);
+  }, [activeTab, loading]);
 
   // Listen for category updates and refresh products
   useEffect(() => {
@@ -198,23 +222,27 @@ export default function Dashboard({ user }) {
       display: "flex", 
       flexDirection: "column", 
       alignItems: "center", 
-      justifyContent: "center",
+      justifyContent: "flex-start",
       minHeight: "100vh",
       width: "100%",
-      maxWidth: "800px",
-      margin: "0 auto",
-      padding: "2rem"
+      maxWidth: "100%",
+      margin: 0,
+      padding: "clamp(0.5rem, 2vw, 1rem)",
+      boxSizing: "border-box",
+      overflowX: "hidden"
     }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: "2rem",
+        padding: "clamp(1rem, 3vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
         width: "100%",
-        textAlign: "center"
+        maxWidth: "800px",
+        textAlign: "center",
+        boxSizing: "border-box"
       }}>
-        <h1 style={{ marginBottom: "1rem", fontSize: "2.5rem" }}>Welcome, {user.name}</h1>
-        <h2 style={{ marginBottom: "2rem", fontSize: "1.5rem", color: "#888" }}>Seller Dashboard</h2>
+        <h1 style={{ marginBottom: "1rem", fontSize: "clamp(1.5rem, 5vw, 2.5rem)", wordBreak: "break-word" }}>Welcome, {user.name}</h1>
+        <h2 style={{ marginBottom: "2rem", fontSize: "clamp(1.1rem, 4vw, 1.5rem)", color: "#888" }}>Seller Dashboard</h2>
 
         {/* Tab Navigation */}
         <div style={{ 
@@ -226,15 +254,16 @@ export default function Dashboard({ user }) {
           <button 
             onClick={() => setActiveTab('dashboard')}
             style={{
-              padding: "0.75rem 1.5rem",
+              padding: "clamp(0.5rem, 2vw, 0.75rem) clamp(1rem, 3vw, 1.5rem)",
               borderRadius: "6px",
-              fontSize: "1rem",
+              fontSize: "clamp(0.875rem, 2.5vw, 1rem)",
               fontWeight: "600",
               cursor: "pointer",
               transition: "all 0.3s ease",
               backgroundColor: activeTab === 'dashboard' ? "#646cff" : "transparent",
               color: activeTab === 'dashboard' ? "white" : "#646cff",
-              border: "2px solid #646cff"
+              border: "2px solid #646cff",
+              whiteSpace: "nowrap"
             }}
           >
             Dashboard
@@ -242,15 +271,16 @@ export default function Dashboard({ user }) {
           <button 
             onClick={() => setActiveTab('products')}
             style={{
-              padding: "0.75rem 1.5rem",
+              padding: "clamp(0.5rem, 2vw, 0.75rem) clamp(1rem, 3vw, 1.5rem)",
               borderRadius: "6px",
-              fontSize: "1rem",
+              fontSize: "clamp(0.875rem, 2.5vw, 1rem)",
               fontWeight: "600",
               cursor: "pointer",
               transition: "all 0.3s ease",
               backgroundColor: activeTab === 'products' ? "#646cff" : "transparent",
               color: activeTab === 'products' ? "white" : "#646cff",
-              border: "2px solid #646cff"
+              border: "2px solid #646cff",
+              whiteSpace: "nowrap"
             }}
           >
             View Products
@@ -263,21 +293,24 @@ export default function Dashboard({ user }) {
             display: "flex", 
             flexDirection: "column",
             gap: "1rem",
-            maxWidth: "300px",
+            width: "100%",
+            maxWidth: "400px",
             margin: "0 auto"
           }}>
             <button 
               onClick={() => navigate("/add-item")}
               style={{
-                padding: "1rem 2rem",
+                padding: "clamp(0.75rem, 2vw, 1rem) clamp(1.5rem, 4vw, 2rem)",
                 borderRadius: "8px",
-                fontSize: "1.1rem",
+                fontSize: "clamp(0.9rem, 2.5vw, 1.1rem)",
                 fontWeight: "600",
                 cursor: "pointer",
                 transition: "all 0.3s ease",
                 backgroundColor: "#646cff",
                 color: "white",
-                border: "none"
+                border: "none",
+                width: "100%",
+                boxSizing: "border-box"
               }}
               onMouseOver={(e) => e.target.style.backgroundColor = "#535bf2"}
               onMouseOut={(e) => e.target.style.backgroundColor = "#646cff"}
@@ -372,7 +405,10 @@ export default function Dashboard({ user }) {
 
         {/* Products Tab */}
         {activeTab === 'products' && (
-          <div style={{ textAlign: "left", maxHeight: "600px", overflowY: "auto" }}>
+          <div
+            ref={productsScrollRef}
+            style={{ textAlign: "left", maxHeight: "70vh", overflowY: "auto", width: "100%", boxSizing: "border-box" }}
+          >
             <div style={{ marginBottom: "1rem", display: "flex", justifyContent: "center" }}>
               <input
                 type="text"
@@ -554,8 +590,10 @@ export default function Dashboard({ user }) {
                   </div>
                   <div style={{ 
                     display: "grid", 
-                    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", 
-                    gap: "1rem" 
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", 
+                    gap: "1rem",
+                    width: "100%",
+                    boxSizing: "border-box"
                   }}>
                     {displayItems.map((product, idx) => (
                       <div 
@@ -640,7 +678,13 @@ export default function Dashboard({ user }) {
                           justifyContent: "flex-end"
                         }}>
                           <button
-                            onClick={() => navigate(`/edit-item/${product._id}`)}
+                            onClick={() => {
+                              if (productsScrollRef.current) {
+                                const current = productsScrollRef.current.scrollTop || 0;
+                                sessionStorage.setItem('seller_dashboard_products_scroll', String(current));
+                              }
+                              navigate(`/edit-item/${product._id}`);
+                            }}
                             style={{
                               padding: "0.5rem 1rem",
                               borderRadius: "4px",

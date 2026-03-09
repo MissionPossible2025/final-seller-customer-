@@ -4,43 +4,28 @@ import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 
 /**
- * Light theme: dark status bar icons (time, battery, signal) for light backgrounds
- * Dark theme: light status bar icons for dark backgrounds
+ * White status bar with dark icons on all routes (native platforms).
+ * Re-applies on every route change to ensure consistency.
  */
-const LIGHT_THEME = {
-  style: Style.Light,
-  themeColor: '#ffffff',
-  appleStatusBarStyle: 'default'
-}
-
-const DARK_THEME = {
-  style: Style.Dark,
-  themeColor: '#0f172a',
-  appleStatusBarStyle: 'black-translucent'
-}
-
-// Routes with dark headers/backgrounds use dark theme; all others use light
-const DARK_ROUTES = []
-
-function getThemeForPath(pathname) {
-  const isDark = DARK_ROUTES.some(route => pathname.startsWith(route))
-  return isDark ? DARK_THEME : LIGHT_THEME
+function applyNativeStatusBar() {
+  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {})
+  StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => {})
+  StatusBar.setStyle({ style: Style.Light }).catch(() => {})
 }
 
 export default function StatusBarTheme() {
   const location = useLocation()
 
   useEffect(() => {
-    const theme = getThemeForPath(location.pathname)
-
     if (Capacitor.isNativePlatform()) {
-      StatusBar.setStyle({ style: theme.style }).catch(() => {})
+      applyNativeStatusBar()
     }
 
+    // Web: update meta tags for PWA/preview
     const themeColorMeta = document.getElementById('theme-color')
     const appleMeta = document.getElementById('apple-status-bar-style')
-    if (themeColorMeta) themeColorMeta.setAttribute('content', theme.themeColor)
-    if (appleMeta) appleMeta.setAttribute('content', theme.appleStatusBarStyle)
+    if (themeColorMeta) themeColorMeta.setAttribute('content', '#ffffff')
+    if (appleMeta) appleMeta.setAttribute('content', 'default')
   }, [location.pathname])
 
   return null

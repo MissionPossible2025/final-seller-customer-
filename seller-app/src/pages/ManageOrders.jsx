@@ -3,6 +3,9 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+// Order IDs to hide from display (data stays in backend)
+const ORDERS_TO_HIDE = ['698c2876b4986efe0a0aa38c'];
+
 export default function ManageOrders({ user }) {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
@@ -27,13 +30,16 @@ export default function ManageOrders({ user }) {
         // Fetch orders filtered by seller ID
         const response = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/orders/seller/${user._id}`);
         
-        // Filter orders to show only items from this seller
-        const ordersWithFilteredItems = (response.data.orders || []).map(order => ({
-          ...order,
-          items: order.items.filter(item => 
-            item.seller?._id === user._id || item.seller?.toString() === user._id.toString()
-          )
-        })).filter(order => order.items.length > 0); // Only show orders that have items from this seller
+        // Filter orders to show only items from this seller, and hide specific orders
+        const ordersWithFilteredItems = (response.data.orders || [])
+          .filter(order => !ORDERS_TO_HIDE.includes(order._id))
+          .map(order => ({
+            ...order,
+            items: order.items.filter(item => 
+              item.seller?._id === user._id || item.seller?.toString() === user._id.toString()
+            )
+          }))
+          .filter(order => order.items.length > 0);
         
         setOrders(ordersWithFilteredItems);
       } catch (error) {
@@ -199,22 +205,26 @@ export default function ManageOrders({ user }) {
       display: "flex", 
       flexDirection: "column", 
       alignItems: "center", 
-      justifyContent: "center",
+      justifyContent: "flex-start",
       minHeight: "100vh",
       width: "100%",
-      maxWidth: isMobile ? '100%' : "1200px",
-      margin: "0 auto",
-      padding: isMobile ? "1rem" : "2rem"
+      maxWidth: "100%",
+      margin: 0,
+      padding: "clamp(0.5rem, 2vw, 1rem)",
+      boxSizing: "border-box",
+      overflowX: "hidden"
     }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: isMobile ? "1rem" : "2rem",
+        padding: "clamp(1rem, 3vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
         width: "100%",
-        textAlign: "center"
+        maxWidth: "1200px",
+        textAlign: "center",
+        boxSizing: "border-box"
       }}>
-        <h2 style={{ marginBottom: isMobile ? "1rem" : "2rem", fontSize: isMobile ? "1.5rem" : "2rem" }}>Order Management</h2>
+        <h2 style={{ marginBottom: "clamp(1rem, 3vw, 2rem)", fontSize: "clamp(1.5rem, 5vw, 2rem)" }}>Order Management</h2>
         <p style={{ marginBottom: isMobile ? "1rem" : "2rem", fontSize: isMobile ? "0.95rem" : "1.1rem", color: "#888" }}>
           Manage customer orders - Accept or Deny orders
         </p>
@@ -272,7 +282,7 @@ export default function ManageOrders({ user }) {
                     <div style={{ color: '#9ca3af', fontSize: '0.8rem', marginBottom: '0.5rem' }}>{order.items?.length} item(s) • ₹{order.totalAmount?.toFixed(2)}</div>
                     <div style={{ display: 'grid', gap: '0.5rem' }}>
                           {order.status === 'pending' ? (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem', width: '100%', boxSizing: 'border-box' }}>
                           <button
                             onClick={() => handleStatusUpdate(order._id, 'accepted')}
                             style={{ padding: '0.6rem', borderRadius: '8px', border: 'none', background: '#22c55e', color: 'white', fontWeight: 600 }}
@@ -489,13 +499,14 @@ export default function ManageOrders({ user }) {
           <div style={{
             background: "white",
             borderRadius: "16px",
-            padding: "2rem",
-            maxWidth: "800px",
+            padding: "clamp(1rem, 3vw, 2rem)",
+            maxWidth: "min(800px, 95vw)",
             width: "100%",
             maxHeight: "90vh",
             overflow: "auto",
             boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-            position: "relative"
+            position: "relative",
+            boxSizing: "border-box"
           }}
           onClick={(e) => e.stopPropagation()}
           >
@@ -621,9 +632,11 @@ export default function ManageOrders({ user }) {
               }}>
                 <div style={{ 
                   display: "grid", 
-                  gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", 
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", 
                   gap: "2rem",
-                  alignItems: "start"
+                  alignItems: "start",
+                  width: "100%",
+                  boxSizing: "border-box"
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -654,9 +667,11 @@ export default function ManageOrders({ user }) {
               }}>
                 <div style={{ 
                   display: "grid", 
-                  gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", 
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", 
                   gap: "1.5rem",
-                  alignItems: "start"
+                  alignItems: "start",
+                  width: "100%",
+                  boxSizing: "border-box"
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>

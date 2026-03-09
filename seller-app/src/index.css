@@ -22,15 +22,25 @@ a:hover {
   color: #535bf2;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  padding: 0;
   min-width: 320px;
   min-height: 100vh;
-  padding: 20px;
-  box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1 {
@@ -70,31 +80,47 @@ button:focus-visible {
   }
 }
 
+/* Prevent iOS zoom on input focus */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+textarea,
+select {
+  font-size: 16px !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
 /* Responsive design for mobile devices */
 @media (max-width: 768px) {
-  body {
-    padding: 10px;
-  }
-  
-  #root {
-    padding: 1rem;
-  }
-  
   h1 {
-    font-size: 2.5rem;
+    font-size: 2rem;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+  }
+  
+  h3 {
+    font-size: 1.25rem;
   }
 }
 
 @media (max-width: 480px) {
-  body {
-    padding: 5px;
-  }
-  
-  #root {
-    padding: 0.5rem;
-  }
-  
   h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
+  }
+  
+  h2 {
+    font-size: 1.25rem;
+  }
+  
+  h3 {
+    font-size: 1.1rem;
   }
 }

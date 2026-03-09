@@ -59,18 +59,20 @@ export default function LoginPage({ setLoggedIn }) {
       justifyContent: "center",
       minHeight: "100vh",
       width: "100%",
-      maxWidth: "400px",
-      margin: "0 auto",
-      padding: "2rem"
+      maxWidth: "100%",
+      margin: 0,
+      padding: "1rem",
+      boxSizing: "border-box"
     }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: "2rem",
+        padding: "clamp(1rem, 4vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-        width: "100%"
+        width: "100%",
+        maxWidth: "400px"
       }}>
-        <h1 style={{ marginBottom: "2rem", fontSize: "2rem" }}>Seller Login</h1>
+        <h1 style={{ marginBottom: "2rem", fontSize: "clamp(1.5rem, 5vw, 2rem)", textAlign: "center" }}>Seller Login</h1>
         <input
           type="email"
           placeholder="Email"
@@ -83,7 +85,8 @@ export default function LoginPage({ setLoggedIn }) {
             padding: "0.75rem",
             borderRadius: "6px",
             border: "1px solid #ccc",
-            fontSize: "1rem"
+            fontSize: "16px",
+            boxSizing: "border-box"
           }}
         />
         <input
@@ -98,7 +101,8 @@ export default function LoginPage({ setLoggedIn }) {
             padding: "0.75rem",
             borderRadius: "6px",
             border: "1px solid #ccc",
-            fontSize: "1rem"
+            fontSize: "16px",
+            boxSizing: "border-box"
           }}
         />
         <button 

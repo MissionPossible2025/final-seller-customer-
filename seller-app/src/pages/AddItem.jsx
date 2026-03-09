@@ -614,27 +614,37 @@ export default function AddItem({ user }) {
           -webkit-appearance: none;
           margin: 0;
         }
+        input, textarea, select {
+          font-size: 16px !important;
+        }
+        * {
+          box-sizing: border-box;
+        }
       `}</style>
     <div style={{ 
       display: "flex", 
       flexDirection: "column", 
       alignItems: "center", 
-      justifyContent: "center",
+      justifyContent: "flex-start",
       minHeight: "100vh",
       width: "100%",
-      maxWidth: "800px",
-      margin: "0 auto",
-      padding: "2rem"
+      maxWidth: "100%",
+      margin: 0,
+      padding: "clamp(0.5rem, 2vw, 1rem)",
+      boxSizing: "border-box",
+      overflowX: "hidden"
     }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: "2rem",
+        padding: "clamp(1rem, 3vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
         width: "100%",
-        textAlign: "center"
+        maxWidth: "800px",
+        textAlign: "center",
+        boxSizing: "border-box"
       }}>
-        <h2 style={{ marginBottom: "2rem", fontSize: "2rem" }}>Add New Product</h2>
+        <h2 style={{ marginBottom: "2rem", fontSize: "clamp(1.5rem, 5vw, 2rem)" }}>Add New Product</h2>
 
         <>
         {!selectedCategory ? (
@@ -642,9 +652,11 @@ export default function AddItem({ user }) {
             <h3 style={{ marginBottom: "1rem", fontSize: "1.2rem" }}>Select Product Category</h3>
             <div style={{ 
               display: "grid", 
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", 
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", 
               gap: "1rem",
-              marginBottom: "2rem"
+              marginBottom: "2rem",
+              width: "100%",
+              boxSizing: "border-box"
             }}>
         {categories.map((cat) => (
           <div
@@ -977,8 +989,10 @@ export default function AddItem({ user }) {
               flexDirection: "column", 
               gap: "1rem",
               textAlign: "left",
-              maxWidth: "600px",
-              margin: "0 auto"
+              width: "100%",
+              maxWidth: "100%",
+              margin: 0,
+              boxSizing: "border-box"
             }}>
               <div>
                 <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500" }}>
@@ -1134,28 +1148,41 @@ export default function AddItem({ user }) {
                           borderRadius: "6px",
                           marginBottom: "1rem",
                           background: "#334155",
-                          color: "white"
+                          color: "white",
+                          width: "100%",
+                          boxSizing: "border-box"
                         }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                          <div style={{ 
+                            display: "flex", 
+                            flexDirection: "column",
+                            gap: "0.5rem",
+                            justifyContent: "space-between", 
+                            alignItems: "stretch", 
+                            marginBottom: "1rem",
+                            width: "100%",
+                            boxSizing: "border-box"
+                          }}>
                             <h4 style={{ margin: 0, fontSize: "1rem" }}>Attribute {attrIndex + 1}</h4>
                             <button
                               type="button"
                               onClick={() => removeAttribute(attrIndex)}
                               style={{
-                                padding: "0.25rem 0.5rem",
+                                padding: "0.5rem",
                                 borderRadius: "4px",
                                 border: "1px solid #dc3545",
                                 background: "#dc3545",
                                 color: "white",
                                 cursor: "pointer",
-                                fontSize: "0.8rem"
+                                fontSize: "0.9rem",
+                                width: "100%",
+                                boxSizing: "border-box"
                               }}
                             >
-                              Remove
+                              Remove Attribute
                             </button>
                           </div>
 
-                          <div style={{ marginBottom: "1rem" }}>
+                          <div style={{ marginBottom: "1rem", width: "100%", boxSizing: "border-box" }}>
                             <label style={{ display: "block", marginBottom: "0.5rem", fontSize: "0.9rem", fontWeight: "500" }}>
                               Attribute Name *
                             </label>
@@ -1169,7 +1196,8 @@ export default function AddItem({ user }) {
                                 padding: "0.5rem",
                                 borderRadius: "4px",
                                 border: "1px solid #ccc",
-                                fontSize: "0.9rem"
+                                fontSize: "16px",
+                                boxSizing: "border-box"
                               }}
                             />
                           </div>
@@ -1195,34 +1223,44 @@ export default function AddItem({ user }) {
                             </div>
 
                             {attribute.options.map((option, optIndex) => (
-                              <div key={optIndex} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                              <div key={optIndex} style={{ 
+                                display: "flex", 
+                                flexDirection: "column",
+                                gap: "0.5rem", 
+                                marginBottom: "0.5rem",
+                                width: "100%",
+                                boxSizing: "border-box"
+                              }}>
                                 <input
                                   type="text"
                                   value={option.name}
                                   onChange={(e) => updateAttributeOption(attrIndex, optIndex, 'name', e.target.value)}
                                   placeholder="Option name (e.g., Small, Red, 64GB)"
                                   style={{
-                                    flex: 1,
+                                    width: "100%",
                                     padding: "0.5rem",
                                     borderRadius: "4px",
                                     border: "1px solid #ccc",
-                                    fontSize: "0.9rem"
+                                    fontSize: "16px",
+                                    boxSizing: "border-box"
                                   }}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => removeAttributeOption(attrIndex, optIndex)}
                                   style={{
-                                    padding: "0.25rem 0.5rem",
+                                    padding: "0.5rem",
                                     borderRadius: "4px",
                                     border: "1px solid #dc3545",
                                     background: "#dc3545",
                                     color: "white",
                                     cursor: "pointer",
-                                    fontSize: "0.8rem"
+                                    fontSize: "0.9rem",
+                                    width: "100%",
+                                    boxSizing: "border-box"
                                   }}
                                 >
-                                  ×
+                                  Remove Option
                                 </button>
                               </div>
                             ))}
@@ -1233,17 +1271,33 @@ export default function AddItem({ user }) {
 
                     {/* Generated Variants Section */}
                     {variants.length > 0 && (
-                      <div>
-                        <h3 style={{ margin: "0 0 1rem 0", fontSize: "1.1rem", color: "white" }}>
+                      <div style={{ width: "100%", boxSizing: "border-box" }}>
+                        <h3 style={{ 
+                          margin: "0 0 1.5rem 0", 
+                          fontSize: "clamp(1.25rem, 4vw, 1.5rem)", 
+                          color: "white",
+                          fontWeight: "700",
+                          letterSpacing: "0.5px"
+                        }}>
                           Generated Variants ({variants.length})
                         </h3>
-                        <div style={{ maxHeight: "400px", overflowY: "auto", border: "1px solid #475569", borderRadius: "6px" }}>
+                        <div style={{ 
+                          maxHeight: "400px", 
+                          overflowY: "auto", 
+                          overflowX: "hidden",
+                          border: "1px solid #475569", 
+                          borderRadius: "6px",
+                          width: "100%",
+                          boxSizing: "border-box"
+                        }}>
                           {variants.map((variant, index) => (
                             <div key={index} style={{
                               padding: "1rem",
                               borderBottom: index < variants.length - 1 ? "1px solid #475569" : "none",
                               background: "#334155",
-                              color: "white"
+                              color: "white",
+                              width: "100%",
+                              boxSizing: "border-box"
                             }}>
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                                 <div>
@@ -1253,7 +1307,13 @@ export default function AddItem({ user }) {
                                 </div>
                               </div>
 
-                              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: "1rem" }}>
+                              <div style={{ 
+                                display: "grid", 
+                                gridTemplateColumns: "1fr",
+                                gap: "1rem",
+                                width: "100%",
+                                boxSizing: "border-box"
+                              }}>
                                 <div>
                                   <label style={{ display: "block", marginBottom: "0.25rem", fontSize: "0.8rem", fontWeight: "500" }}>
                                     Price (₹) *
@@ -1397,7 +1457,7 @@ export default function AddItem({ user }) {
               {/* Base Price/Stock (only show if no variations) */}
               {!productData.hasVariations && (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "1rem", width: "100%", boxSizing: "border-box" }}>
                     <div>
                       <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500" }}>
                         Stock Status
@@ -1439,7 +1499,7 @@ export default function AddItem({ user }) {
                     </div>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "1rem", width: "100%", boxSizing: "border-box" }}>
                     <div>
                       <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500" }}>
                         Discount percentage (%)

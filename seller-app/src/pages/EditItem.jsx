@@ -34,6 +34,28 @@ export default function EditItem() {
   const [photoFiles, setPhotoFiles] = useState([]);
 
 
+  // Helper to normalize, de-duplicate, and sanitize photo URL arrays (frontend)
+  const cleanPhotoArray = (photosInput) => {
+    const arr = Array.isArray(photosInput) ? photosInput : (photosInput ? [photosInput] : []);
+    const seen = new Set();
+    const result = [];
+
+    for (const raw of arr) {
+      if (!raw || typeof raw !== "string") continue;
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      // Skip base64 / data URLs when cleaning URLs from API or when
+      // building existingPhotos for the backend. These are local previews.
+      if (trimmed.toLowerCase().startsWith("data:image")) continue;
+      if (!seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+
+    return result;
+  };
+
   // Fetch categories from API
   const fetchCategories = async () => {
     try {
@@ -72,11 +94,11 @@ export default function EditItem() {
         if (productData.variants) {
           setVariants(productData.variants);
         }
-        // Set photos if they exist
+        // Set photos if they exist (sanitize and de-duplicate)
         if (productData.photos && productData.photos.length > 0) {
-          setPhotos(productData.photos);
+          setPhotos(cleanPhotoArray(productData.photos));
         } else if (productData.photo) {
-          setPhotos([productData.photo]);
+          setPhotos(cleanPhotoArray([productData.photo]));
         }
         setLoading(false);
       })
@@ -273,7 +295,7 @@ export default function EditItem() {
     }
 
     // Validate that at least one image is uploaded (either new files or existing photos)
-    const existingPhotoUrls = photos.filter(photo => typeof photo === 'string');
+    const existingPhotoUrls = cleanPhotoArray(photos.filter(photo => typeof photo === 'string'));
     if (photoFiles.length === 0 && existingPhotoUrls.length === 0) {
       alert("Please upload at least one product image");
       return;
@@ -352,8 +374,19 @@ export default function EditItem() {
       });
       
       if (response.data) {
+        const updatedProduct = response.data.product || response.data;
+        // Replace local state with cleaned photos from API response
+        setItem(updatedProduct);
+        if (updatedProduct.photos && updatedProduct.photos.length > 0) {
+          setPhotos(cleanPhotoArray(updatedProduct.photos));
+        } else if (updatedProduct.photo) {
+          setPhotos(cleanPhotoArray([updatedProduct.photo]));
+        } else {
+          setPhotos([]);
+        }
+        setPhotoFiles([]);
         alert("Product updated successfully!");
-        navigate("/");
+        navigate("/", { state: { activeTab: "products" } });
       }
     } catch (err) {
       console.error("Error updating product:", err);
@@ -365,7 +398,7 @@ export default function EditItem() {
   };
 
   const handleCancel = () => {
-    navigate("/");
+    navigate("/", { state: { activeTab: "products" } });
   };
 
   // Delete product function
@@ -387,7 +420,7 @@ export default function EditItem() {
     try {
       await deleteProduct(id);
       alert("Product deleted successfully!");
-      navigate("/");
+      navigate("/", { state: { activeTab: "products" } });
     } catch (err) {
       console.error("Error deleting product:", err);
       setError(err.message || "Failed to delete product");
@@ -418,26 +451,36 @@ export default function EditItem() {
           -webkit-appearance: none;
           margin: 0;
         }
+        input, textarea, select {
+          font-size: 16px !important;
+        }
+        * {
+          box-sizing: border-box;
+        }
       `}</style>
     <div style={{ 
       display: "flex", 
       flexDirection: "column", 
       alignItems: "center", 
-      justifyContent: "center",
+      justifyContent: "flex-start",
       minHeight: "100vh",
       width: "100%",
-      maxWidth: "600px",
-      margin: "0 auto",
-      padding: "2rem"
+      maxWidth: "100%",
+      margin: 0,
+      padding: "clamp(0.5rem, 2vw, 1rem)",
+      boxSizing: "border-box",
+      overflowX: "hidden"
     }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: "2rem",
+        padding: "clamp(1rem, 3vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-        width: "100%"
+        width: "100%",
+        maxWidth: "800px",
+        boxSizing: "border-box"
       }}>
-        <h2 style={{ marginBottom: "2rem", fontSize: "2rem", textAlign: "center" }}>Edit Product</h2>
+        <h2 style={{ marginBottom: "2rem", fontSize: "clamp(1.5rem, 5vw, 2rem)", textAlign: "center" }}>Edit Product</h2>
         
         {error && (
           <div style={{
@@ -452,7 +495,7 @@ export default function EditItem() {
           </div>
         )}
         
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", width: "100%", boxSizing: "border-box" }}>
           {/* Product ID */}
           <div>
             <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500" }}>Product ID:</label>
@@ -610,20 +653,30 @@ export default function EditItem() {
                     borderRadius: "6px", 
                     marginBottom: "1rem",
                     backgroundColor: "#334155",
-                    color: "white"
+                    color: "white",
+                    width: "100%",
+                    boxSizing: "border-box"
                   }}>
-                    <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                    <div style={{ 
+                      display: "flex", 
+                      flexDirection: "column",
+                      gap: "0.5rem", 
+                      marginBottom: "0.5rem",
+                      width: "100%",
+                      boxSizing: "border-box"
+                    }}>
                       <input 
                         type="text" 
                         value={attr.name} 
                         onChange={(e) => handleAttributeChange(attrIndex, 'name', e.target.value)}
                         placeholder="Attribute name (e.g., Size, Color)"
                         style={{
-                          flex: 1,
+                          width: "100%",
                           padding: "0.5rem",
                           borderRadius: "4px",
                           border: "1px solid #ccc",
-                          fontSize: "0.9rem"
+                          fontSize: "16px",
+                          boxSizing: "border-box"
                         }}
                       />
                       <button 
@@ -635,17 +688,27 @@ export default function EditItem() {
                           color: "white",
                           border: "none",
                           borderRadius: "4px",
-                          cursor: "pointer"
+                          cursor: "pointer",
+                          width: "100%",
+                          boxSizing: "border-box",
+                          marginTop: "0.5rem"
                         }}
                       >
-                        Remove
+                        Remove Attribute
                       </button>
                     </div>
                     
-                    <div>
+                    <div style={{ width: "100%", boxSizing: "border-box" }}>
                       <label style={{ fontSize: "0.9rem", fontWeight: "500" }}>Options:</label>
                       {attr.options.map((option, optionIndex) => (
-                        <div key={optionIndex} style={{ display: "flex", gap: "0.5rem", marginTop: "0.25rem" }}>
+                        <div key={optionIndex} style={{ 
+                          display: "flex", 
+                          flexDirection: "column",
+                          gap: "0.5rem", 
+                          marginTop: "0.5rem",
+                          width: "100%",
+                          boxSizing: "border-box"
+                        }}>
                           <input 
                             type="text" 
                             value={option.name} 
@@ -656,11 +719,12 @@ export default function EditItem() {
                             }}
                             placeholder="Option value (e.g., Small, Red)"
                             style={{
-                              flex: 1,
+                              width: "100%",
                               padding: "0.5rem",
                               borderRadius: "4px",
                               border: "1px solid #ccc",
-                              fontSize: "0.9rem"
+                              fontSize: "16px",
+                              boxSizing: "border-box"
                             }}
                           />
                           <input 
@@ -673,11 +737,12 @@ export default function EditItem() {
                             }}
                             placeholder="Display name (optional)"
                             style={{
-                              flex: 1,
+                              width: "100%",
                               padding: "0.5rem",
                               borderRadius: "4px",
                               border: "1px solid #ccc",
-                              fontSize: "0.9rem"
+                              fontSize: "16px",
+                              boxSizing: "border-box"
                             }}
                           />
                           <button 
@@ -689,10 +754,12 @@ export default function EditItem() {
                               color: "white",
                               border: "none",
                               borderRadius: "4px",
-                              cursor: "pointer"
+                              cursor: "pointer",
+                              width: "100%",
+                              boxSizing: "border-box"
                             }}
                           >
-                            ×
+                            Remove Option
                           </button>
                         </div>
                       ))}
@@ -734,17 +801,33 @@ export default function EditItem() {
 
               {/* Generated Variants Section */}
               {variants.length > 0 && (
-                <div style={{ marginTop: "2rem" }}>
-                  <h5 style={{ margin: "0 0 1rem 0", color: "white" }}>
+                <div style={{ marginTop: "2rem", width: "100%", boxSizing: "border-box" }}>
+                  <h5 style={{ 
+                    margin: "0 0 1.5rem 0", 
+                    color: "white", 
+                    fontSize: "clamp(1.25rem, 4vw, 1.5rem)",
+                    fontWeight: "700",
+                    letterSpacing: "0.5px"
+                  }}>
                     Generated Variants ({variants.length})
                   </h5>
-                  <div style={{ maxHeight: "400px", overflowY: "auto", border: "1px solid #475569", borderRadius: "6px" }}>
+                  <div style={{ 
+                    maxHeight: "400px", 
+                    overflowY: "auto", 
+                    overflowX: "hidden",
+                    border: "1px solid #475569", 
+                    borderRadius: "6px",
+                    width: "100%",
+                    boxSizing: "border-box"
+                  }}>
                     {variants.map((variant, index) => (
                       <div key={index} style={{
                         padding: "1rem",
                         borderBottom: index < variants.length - 1 ? "1px solid #475569" : "none",
                         background: "#334155",
-                        color: "white"
+                        color: "white",
+                        width: "100%",
+                        boxSizing: "border-box"
                       }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                           <div>
@@ -754,7 +837,11 @@ export default function EditItem() {
                           </div>
                         </div>
 
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: "1rem" }}>
+                        <div style={{ 
+                          display: "grid", 
+                          gridTemplateColumns: "1fr", 
+                          gap: "1rem" 
+                        }}>
                           <div>
                             <label style={{ display: "block", marginBottom: "0.25rem", fontSize: "0.8rem", fontWeight: "500" }}>
                               Price (₹) *
@@ -969,7 +1056,7 @@ export default function EditItem() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "1rem", marginTop: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "1rem", marginTop: "1rem", width: "100%", boxSizing: "border-box" }}>
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500" }}>Tax Percentage (%):</label>
                   <input 

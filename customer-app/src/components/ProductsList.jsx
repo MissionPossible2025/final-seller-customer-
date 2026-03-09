@@ -40,6 +40,37 @@ const getVariantDiscountPct = (variant) => {
   return 0
 }
 
+// Helper to normalize, de-duplicate, and sanitize photo URL arrays from a product.
+// - Handles null/undefined product safely
+// - Trims URLs
+// - Removes duplicates
+// - Ignores empty strings
+// - Excludes base64/data URLs (e.g. local preview images: data:image/...)
+const getUniqueValidPhotos = (product) => {
+  if (!product) return []
+
+  const raw = []
+  if (product.photo) raw.push(product.photo)
+  if (Array.isArray(product.photos)) raw.push(...product.photos)
+
+  const seen = new Set()
+  const result = []
+
+  for (const url of raw) {
+    if (!url || typeof url !== 'string') continue
+    const trimmed = url.trim()
+    if (!trimmed) continue
+    // Skip base64 / data URLs used for local previews
+    if (trimmed.toLowerCase().startsWith('data:image')) continue
+    if (!seen.has(trimmed)) {
+      seen.add(trimmed)
+      result.push(trimmed)
+    }
+  }
+
+  return result
+}
+
 export default function ProductsList({ searchTerm: externalSearchTerm = '' }) {
   const responsiveGridStyles = `
     .products-grid {
@@ -102,11 +133,13 @@ export default function ProductsList({ searchTerm: externalSearchTerm = '' }) {
     const isLeftSwipe = distance > 50
     const isRightSwipe = distance < -50
     
-    if (isLeftSwipe && selectedProduct?.photos) {
-      setCurrentImageIndex(prev => prev < selectedProduct.photos.length - 1 ? prev + 1 : 0)
+    if (isLeftSwipe && selectedProduct) {
+      const uniquePhotos = getUniqueValidPhotos(selectedProduct)
+      setCurrentImageIndex(prev => prev < uniquePhotos.length - 1 ? prev + 1 : 0)
     }
-    if (isRightSwipe && selectedProduct?.photos) {
-      setCurrentImageIndex(prev => prev > 0 ? prev - 1 : selectedProduct.photos.length - 1)
+    if (isRightSwipe && selectedProduct) {
+      const uniquePhotos = getUniqueValidPhotos(selectedProduct)
+      setCurrentImageIndex(prev => prev > 0 ? prev - 1 : uniquePhotos.length - 1)
     }
   }
 
@@ -1708,12 +1741,20 @@ function ProductDetailModal({
                 </div>
               ) : null
             })()}
-            {product.photos && product.photos.length > 0 ? (
+            {(() => {
+              const uniquePhotos = getUniqueValidPhotos(product)
+              return uniquePhotos && uniquePhotos.length > 0
+            })() ? (
               <div>
+                {(() => {
+                  const uniquePhotos = getUniqueValidPhotos(product)
+                  const safeIndex = Math.min(currentImageIndex, uniquePhotos.length - 1)
+                  const currentPhoto = uniquePhotos[safeIndex]
+                  return (
                 <div style={{ position: 'relative' }}>
                   <div className="product-detail-image-container">
                     <img 
-                      src={resolveImageUrl(product.photos[currentImageIndex])} 
+                      src={resolveImageUrl(currentPhoto)} 
                       alt={product.name}
                       className="product-detail-image"
                       onTouchStart={onTouchStart}
@@ -1722,10 +1763,10 @@ function ProductDetailModal({
                     />
                   </div>
                   
-                  {product.photos.length > 1 && (
+                  {uniquePhotos.length > 1 && (
                     <>
                       <button
-                        onClick={() => onImageIndexChange(prev => prev > 0 ? prev - 1 : product.photos.length - 1)}
+                        onClick={() => onImageIndexChange(prev => prev > 0 ? prev - 1 : uniquePhotos.length - 1)}
                         style={{
                           position: 'absolute',
                           left: '10px',
@@ -1748,7 +1789,7 @@ function ProductDetailModal({
                         ‹
                       </button>
                       <button
-                        onClick={() => onImageIndexChange(prev => prev < product.photos.length - 1 ? prev + 1 : 0)}
+                        onClick={() => onImageIndexChange(prev => prev < uniquePhotos.length - 1 ? prev + 1 : 0)}
                         style={{
                           position: 'absolute',
                           right: '10px',
@@ -1773,7 +1814,7 @@ function ProductDetailModal({
                     </>
                   )}
                   
-                  {product.photos.length > 1 && (
+                  {uniquePhotos.length > 1 && (
                     <div style={{
                       position: 'absolute',
                       bottom: '1rem',
@@ -1785,14 +1826,18 @@ function ProductDetailModal({
                       fontSize: '0.875rem',
                       fontWeight: '500'
                     }}>
-                      {currentImageIndex + 1} / {product.photos.length}
+                      {safeIndex + 1} / {uniquePhotos.length}
                     </div>
                   )}
                 </div>
+                  )
+                })()}
                 
-                {product.photos.length > 1 && (
+                {(() => {
+                  const uniquePhotos = getUniqueValidPhotos(product)
+                  return uniquePhotos.length > 1 ? (
                   <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    {product.photos.map((photo, index) => (
+                    {uniquePhotos.map((photo, index) => (
                       <img
                         key={index}
                         src={resolveImageUrl(photo)}
@@ -1808,7 +1853,8 @@ function ProductDetailModal({
                       />
                     ))}
                   </div>
-                )}
+                ) : null
+                })()}
               </div>
             ) : product.photo && (
               <div className="product-detail-image-container">

@@ -68,8 +68,8 @@ export default function OrderDetails({ user }) {
   const grandTotal = subtotal + totalTax;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", width: "100%", maxWidth: 1000, margin: "0 auto", padding: "2rem" }}>
-      <div style={{ backgroundColor: "rgba(255, 255, 255, 0.1)", padding: "2rem", borderRadius: 12, width: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minHeight: "100vh", width: "100%", maxWidth: "100%", margin: 0, padding: "clamp(0.5rem, 2vw, 1rem)", boxSizing: "border-box", overflowX: "hidden" }}>
+      <div style={{ backgroundColor: "rgba(255, 255, 255, 0.1)", padding: "clamp(1rem, 3vw, 2rem)", borderRadius: 12, width: "100%", maxWidth: "1000px", boxSizing: "border-box" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
           <h2 style={{ margin: 0 }}>Order Details - {order.orderId || id}</h2>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -82,7 +82,7 @@ export default function OrderDetails({ user }) {
 
         {/* Order Info (no customer info here per requirement) */}
         <div style={{ marginBottom: "1.25rem", background: "#f8fafc", border: "1px solid #e5e7f0", borderRadius: 12, padding: "1rem", textAlign: 'left' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.75rem', width: '100%', boxSizing: 'border-box' }}>
             <div><span style={{ color: '#374151', fontWeight: 600 }}>Order Date: </span><span style={{ color: '#6b7280' }}>{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}</span></div>
             <div><span style={{ color: '#374151', fontWeight: 600 }}>Order Time: </span><span style={{ color: '#6b7280' }}>{order.createdAt ? new Date(order.createdAt).toLocaleTimeString() : 'N/A'}</span></div>
             {order.trackingNumber && (<div><span style={{ color: '#374151', fontWeight: 600 }}>Tracking: </span><span style={{ color: '#6b7280' }}>{order.trackingNumber}</span></div>)}

@@ -191,19 +191,23 @@ export default function CustomerManagement({ user }) {
         justifyContent: "center",
         minHeight: "100vh",
         width: "100%",
-        maxWidth: "1000px",
-        margin: "0 auto",
-        padding: "2rem"
+        maxWidth: "100%",
+        margin: 0,
+        padding: "clamp(0.5rem, 2vw, 1rem)",
+        boxSizing: "border-box",
+        overflowX: "hidden"
       }}>
       <div style={{
         backgroundColor: "rgba(255, 255, 255, 0.1)",
-        padding: "2rem",
+        padding: "clamp(1rem, 3vw, 2rem)",
         borderRadius: "12px",
         boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
         width: "100%",
-        textAlign: "center"
+        maxWidth: "1000px",
+        textAlign: "center",
+        boxSizing: "border-box"
       }}>
-        <h1 style={{ marginBottom: "1rem", fontSize: "2.5rem" }}>Customer Management</h1>
+        <h1 style={{ marginBottom: "1rem", fontSize: "clamp(1.5rem, 5vw, 2.5rem)" }}>Customer Management</h1>
         <p style={{ marginBottom: "2rem", fontSize: "1.1rem", color: "#888" }}>
           Manage which customers can access your app
         </p>
@@ -275,9 +279,10 @@ export default function CustomerManagement({ user }) {
               background: "white",
               borderRadius: "16px",
               padding: "2rem",
-              maxWidth: "500px",
+              maxWidth: "min(500px, 95vw)",
               width: "100%",
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+              boxSizing: "border-box"
             }}
             onClick={(e) => e.stopPropagation()}
             >
@@ -385,9 +390,10 @@ export default function CustomerManagement({ user }) {
               background: "white",
               borderRadius: "16px",
               padding: "2rem",
-              maxWidth: "500px",
+              maxWidth: "min(500px, 95vw)",
               width: "100%",
-              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+              boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+              boxSizing: "border-box"
             }}
             onClick={(e) => e.stopPropagation()}
             >
@@ -656,9 +662,10 @@ export default function CustomerManagement({ user }) {
               background: "white",
               borderRadius: "16px",
               padding: "1.5rem",
-              maxWidth: "800px",
+              maxWidth: "min(800px, 95vw)",
               width: "100%",
               maxHeight: "85vh",
+              boxSizing: "border-box",
               overflow: "auto",
               boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
             }}
@@ -833,9 +840,10 @@ export default function CustomerManagement({ user }) {
             background: "white",
             borderRadius: "16px",
             padding: "2rem",
-            maxWidth: "800px",
+            maxWidth: "min(800px, 95vw)",
             width: "100%",
             maxHeight: "90vh",
+            boxSizing: "border-box",
             overflow: "auto",
             boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
             position: "relative"
